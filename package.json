@@ -1,0 +1,9 @@
+{
+  "name": "cargoops-engineering-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static engineering case study for the CargoOps graduation project",
+  "scripts": {
+    "start": "node server.cjs"
+  }
+}

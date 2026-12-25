@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f7fb" />
+    <meta name="description" content="CargoOps engineering case study: system design, implementation, testing, and project documentation." />
+    <title>CargoOps — Engineering Case Study</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/data.js" defer></script>
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#overview" aria-label="CargoOps portfolio home">
+        <span class="brand-mark">C</span>
+        <span>CargoOps<span class="brand-sub">ENGINEERING CASE STUDY</span></span>
+      </a>
+      <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="primaryNav" aria-label="Toggle navigation">Menu</button>
+      <nav class="primary-nav" id="primaryNav" aria-label="Main navigation">
+        <a href="#overview">Overview</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#engineering">Engineering</a>
+        <a href="#features">Features</a>
+        <a href="#process">Development process</a>
+        <a class="nav-docs" href="#documentation">Documentation &amp; Development Process <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero section-wrap" id="overview">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="live-dot"></span> GRADUATION PROJECT · SOFTWARE ENGINEERING</div>
+          <h1>One system.<br /><span>Every voyage in view.</span></h1>
+          <p class="hero-description">CargoOps is a vessel voyage and cargo operations management system that brings ship, cargo, crew, shift, and operational records into one role-aware workspace.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#architecture">Explore the system <span aria-hidden="true">↓</span></a>
+            <a class="button button-quiet" href="#documentation">Explore project documents <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="hero-meta">
+            <div><span class="meta-label">PROJECT</span><strong>SEP490 · G58</strong></div>
+            <div><span class="meta-label">TEAM RESULT</span><strong>8.1 / 10 <small>as provided in project brief</small></strong></div>
+            <div><span class="meta-label">MY ROLE</span><strong>Team Leader · BA + Development</strong></div>
+          </div>
+        </div>
+        <figure class="hero-image">
+          <img src="/assets/vessel-context.jpg" alt="Container ship shown in the CargoOps project presentation" />
+          <figcaption>Project context · Vessel voyage and cargo operations management</figcaption>
+        </figure>
+      </section>
+
+      <section class="section-wrap intro-strip">
+        <div><span class="section-kicker">THE PROBLEM SPACE</span><h2>Ship operations span teams,<br />shifts, and voyages.</h2></div>
+        <p>Separate spreadsheets and handovers make it harder to follow cargo movement, crew attendance, watch records, and vessel status together. CargoOps organizes those workflows around the voyage and the people responsible for each step.</p>
+        <a class="text-link" href="#features">See the workflows <span aria-hidden="true">→</span></a>
+      </section>
+
+      <section class="section-wrap project-preview" id="preview">
+        <div class="section-heading">
+          <div><span class="section-kicker">PROJECT EVIDENCE · PRESENTATION SLIDE 38</span><h2>The product, as shown in the team presentation.</h2></div>
+          <p>A crop of the CargoOps landing page from the final presentation. It is presented as a project artifact, not a new mockup.</p>
+        </div>
+        <figure class="presentation-frame">
+          <img src="/assets/cargoops-landing-preview.jpg" alt="CargoOps landing page screenshot from the final project presentation" />
+          <figcaption><span>FINAL PRESENTATION</span><span>Selected screenshot · cropped to the application screen</span></figcaption>
+        </figure>
+      </section>
+
+      <section class="section-wrap" id="architecture">
+        <div class="section-heading">
+          <div><span class="section-kicker">01 / SYSTEM DESIGN</span><h2>A layered system, connected by APIs.</h2></div>
+          <p>Architecture reconstructed from the project source and architecture document. Hosting labels follow project documentation; live URLs are intentionally not published here.</p>
+        </div>
+        <figure class="architecture-figure">
+          <img src="/assets/system-architecture.png" alt="CargoOps system architecture diagram from the project repository" />
+          <figcaption><span>REPOSITORY DIAGRAM</span><span>Source: Code/CargoOps/docs/system-architecture.png</span></figcaption>
+        </figure>
+        <div class="architecture-notes">
+          <div><span class="note-mark">↳</span><p><strong>Authorization is checked on the server.</strong> Frontend route guards shape the UI; backend middleware verifies the JWT and role before protected operations.</p></div>
+          <div><span class="note-mark">↳</span><p><strong>Active voyage travels with requests.</strong> The Axios client adds voyage context headers when available; the server uses authenticated identity for permission checks.</p></div>
+        </div>
+        <div class="evidence-line"><span>VERIFIED IN REPOSITORY</span><code>frontend/src/App.jsx</code><code>frontend/src/services/api.js</code><code>backend/src/server.js</code><code>backend/src/middlewares/</code></div>
+      </section>
+
+      <section class="engineering-section" id="engineering">
+        <div class="section-wrap">
+          <div class="section-heading">
+            <div><span class="section-kicker">02 / ENGINEERING NOTES</span><h2>From request to persisted operation.</h2></div>
+            <p>Three implementation slices that connect the system's user needs to code structure and domain data.</p>
+          </div>
+          <div class="engineering-grid">
+            <article class="engineering-card">
+              <div class="card-number">01 · ACCESS</div><h3>Authenticate, then authorize.</h3>
+              <p>Protected screens use <code>RequireRole</code>. API middleware verifies a Bearer JWT, then role middleware checks the authenticated role before the handler continues.</p>
+              <div class="code-sample"><span class="code-muted">// verified request flow</span><br />Browser → authMiddleware<br />→ requireRole(...) → route handler</div>
+              <a href="#documentation" class="card-link" data-filter-link="Requirements">See requirements &amp; tests <span>→</span></a>
+            </article>
+            <article class="engineering-card">
+              <div class="card-number">02 · DOMAIN</div><h3>Keep records tied to a voyage.</h3>
+              <p>The Sequelize model registry connects vessels to voyages, voyages to cargo and shifts, and shifts to log records. Associations encode operational context instead of treating screens as isolated CRUD.</p>
+              <div class="code-sample"><span class="code-muted">// associations found in models/index.js</span><br />Voyage → Shift → ShiftLog<br />Cargo → CargoItem → CargoOperation</div>
+              <a href="#documentation" class="card-link" data-filter-link="Database">See database design <span>→</span></a>
+            </article>
+            <article class="engineering-card">
+              <div class="card-number">03 · OPERATIONS</div><h3>Separate transport from business work.</h3>
+              <p>Backend modules use route, controller, service, and model layers. Reports and shift workflows keep API wiring separate from report generation and domain processing.</p>
+              <div class="code-sample"><span class="code-muted">// repository structure</span><br />routes → controllers<br />→ services → models</div>
+              <a href="#documentation" class="card-link" data-filter-link="Development">See implementation evidence <span>→</span></a>
+            </article>
+          </div>
+          <div class="stack-ribbon"><span>FRONTEND</span><b>React 19</b><b>Vite</b><b>Ant Design 6</b><b>Axios</b><span>BACKEND</span><b>Node.js</b><b>Express 5</b><b>Sequelize</b><b>MySQL</b></div>
+          <p class="stack-caveat"><strong>Source-of-truth note:</strong> older README text mentions React Bootstrap and MongoDB Atlas; current package manifests, backend configuration/models, and architecture documentation indicate Ant Design and Sequelize/MySQL. One backend manifest still includes Mongoose as a dependency, but the inspected active DB configuration and model registry use Sequelize.</p>
+        </div>
+      </section>
+
+      <section class="section-wrap features-section" id="features">
+        <div class="section-heading">
+          <div><span class="section-kicker">03 / PRODUCT WORKFLOWS</span><h2>Operational work, not just screens.</h2></div>
+          <p>Feature descriptions come from the live project landing page, route groups, and documented workflows.</p>
+        </div>
+        <div class="feature-list">
+          <article class="feature-row">
+            <div class="feature-index">01</div><div class="feature-main"><h3>Voyages &amp; vessel operations</h3><p>Set up vessels and voyages, track status, and use voyage context to connect operational records.</p><div class="feature-tags"><span>Admin · Master · Chief Officer</span><span>API: /api/vessels · /api/voyages</span></div></div><div class="feature-data"><span>DOMAIN DATA</span><b>Ship · Voyage · VoyageCrew</b><a href="#documentation" data-filter-link="Requirements">Requirement →</a></div>
+          </article>
+          <article class="feature-row">
+            <div class="feature-index">02</div><div class="feature-main"><h3>Cargo loading &amp; discharge</h3><p>Manage cargo and cargo items, allocation to holds, and operation updates through voyage workflows.</p><div class="feature-tags"><span>Cargo operations roles</span><span>API: /api/cargos · /api/cargo-types</span></div></div><div class="feature-data"><span>DOMAIN DATA</span><b>Cargo · CargoItem · CargoAllocation · CargoHold</b><a href="#documentation" data-filter-link="Database">Data model →</a></div>
+          </article>
+          <article class="feature-row">
+            <div class="feature-index">03</div><div class="feature-main"><h3>Watchkeeping &amp; logbooks</h3><p>Coordinate shifts and attendance, then record deck and engine log information for operational handover.</p><div class="feature-tags"><span>Deck · Engine · Watch roles</span><span>API: /api/shifts · /api/deck-logs · /api/engine-logs</span></div></div><div class="feature-data"><span>DOMAIN DATA</span><b>Shift · ShiftLog · DeckLog · EngineLog</b><a href="#documentation" data-filter-link="Testing">Test evidence →</a></div>
+          </article>
+          <article class="feature-row">
+            <div class="feature-index">04</div><div class="feature-main"><h3>Reports &amp; safety workflows</h3><p>Handle incident reports, notifications, sewage records, and operational report generation.</p><div class="feature-tags"><span>Role-gated review</span><span>API: /api/reports · /api/notifications</span></div></div><div class="feature-data"><span>DOMAIN DATA</span><b>Report · ReportReply · Notification</b><a href="#documentation" data-filter-link="Requirements">Workflow docs →</a></div>
+          </article>
+        </div>
+        <p class="feature-footnote">API prefixes are taken from backend route mounting in <code>server.js</code>; they identify route groups, not a guarantee that every listed operation is publicly accessible.</p>
+      </section>
+
+      <section class="process-band" id="process">
+        <div class="section-wrap process-inner">
+          <div><span class="section-kicker">04 / HOW THE TEAM WORKED</span><h2>Evidence traces a path from scope<br />to a delivered system.</h2><p>The available artifacts show staged project deliverables: define vision and plan, specify requirements, design, implement, test, then prepare a user guide and final report. This is based on the submitted document set, not an assumed Scrum/Waterfall label.</p><a class="button button-light" href="#documentation">Open the documentation hub <span>↗</span></a></div>
+          <div class="process-stats"><div><strong>01</strong><span>Vision · scope</span></div><div><strong>02</strong><span>Requirements · RTW</span></div><div><strong>03</strong><span>FDS · screen design · TDS</span></div><div><strong>04—05</strong><span>Implementation · quality</span></div><div><strong>06</strong><span>User guide · final delivery</span></div></div>
+        </div>
+      </section>
+
+      <section class="documentation-section" id="documentation">
+        <div class="section-wrap">
+          <div class="section-heading docs-heading">
+            <div><span class="section-kicker">05 / PROJECT KNOWLEDGE BASE</span><h2>Documentation &amp; Development Process</h2><p class="heading-subtitle">A guided index of the actual final-submission artifacts and how they connect to the implemented system.</p></div>
+            <div class="doc-count"><strong id="documentCount">0</strong><span>catalogued artifacts</span></div>
+          </div>
+
+          <div class="process-timeline" id="timeline" aria-label="Project development process timeline"></div>
+
+          <div class="sample-pages">
+            <div class="catalog-heading sample-pages-heading">
+              <div><span class="section-kicker">SELECTED DOCUMENT EXCERPTS</span><h3>See the thinking behind the screens.</h3><p>Small, representative crops from the SRS and Screen Design Specification; the remaining documents are summarized below.</p></div>
+            </div>
+            <div class="sample-grid">
+              <article class="sample-card">
+                <div class="sample-card-head"><span>SRS · PAGES 7, 9 &amp; 19</span><button class="sample-link" data-document-id="srs">Open SRS details <span aria-hidden="true">↗</span></button></div>
+                <h4>Use cases connect system actions to user roles.</h4>
+                <div class="sample-usecases">
+                  <figure><img src="/assets/srs-usecase-all-users.png" alt="All-user use case diagram excerpt from the SRS" /><figcaption>All users · p. 7</figcaption></figure>
+                  <figure><img src="/assets/srs-usecase-master.png" alt="Master role use case diagram excerpt from the SRS" /><figcaption>Master · p. 9</figcaption></figure>
+                </div>
+                <div class="sample-traceability">
+                  <span>FEATURE TRACEABILITY · P. 19</span>
+                  <div><b>FE-06 · Voyage Management</b><strong>FT-VOY-01–09</strong></div>
+                  <div><b>FE-07 · Cargo Management</b><strong>FT-CARGO-01–09</strong></div>
+                </div>
+              </article>
+              <article class="sample-card">
+                <div class="sample-card-head"><span>SCREEN DESIGN SPECIFICATION · P. 14</span><button class="sample-link" data-document-id="screen">Open screen design details <span aria-hidden="true">↗</span></button></div>
+                <h4>A vessel workflow includes the unhappy paths.</h4>
+                <figure class="sample-workflow">
+                  <img src="/assets/sds-vessel-workflow.png" alt="Cropped vessel profile workflow from the Screen Design Specification" />
+                  <figcaption>Create / Update Vessel Profile · cropped from the documented flow.</figcaption>
+                </figure>
+                <p class="sample-summary">Required-field checks, hold-capacity validation, and API error handling are shown alongside the successful save path.</p>
+              </article>
+            </div>
+          </div>
+
+          <div class="catalog-heading">
+            <div><span class="section-kicker">DOCUMENT CATALOG</span><h3>Browse the evidence</h3><p>Open any card for a concise summary and relevant implementation connection.</p></div>
+            <label class="search-box"><span aria-hidden="true">⌕</span><input id="documentSearch" type="search" placeholder="Search title, purpose, stage…" aria-label="Search documents" /><kbd>Ctrl K</kbd></label>
+          </div>
+          <div class="category-tabs" id="categoryTabs" aria-label="Filter documents by category"></div>
+          <div class="document-grid" id="documentGrid"></div>
+          <div class="empty-state" id="emptyState" hidden>No documents match this search. Try another term or category.</div>
+          <div class="privacy-notice"><span class="privacy-icon">i</span><p><strong>Selected excerpts only:</strong> The previews show limited, cropped examples; full reports and workbooks are not hosted or linked. Confirm team/university permission and review any additional pages for personal or confidential information before public sharing.</p></div>
+        </div>
+      </section>
+
+      <section class="section-wrap contribution-section" id="contribution">
+        <div class="contribution-card">
+          <div><span class="section-kicker">06 / PROJECT ROLE</span><h2>Coordination, analysis,<br />and development.</h2><p>The supplied project brief identifies the candidate as Team Leader and reports participation in business analysis and software development.</p></div>
+          <div class="contribution-list"><div><span class="contribution-check">✓</span><div><strong>Team coordination</strong><small>Team Leader · as stated in the supplied project brief</small></div></div><div><span class="contribution-check">✓</span><div><strong>Business analysis &amp; development</strong><small>Participation reported in the supplied brief</small></div></div></div>
+        </div>
+      </section>
+
+      <section class="section-wrap reflection-section">
+        <div><span class="section-kicker">07 / DELIVERY &amp; REFLECTION</span><h2>Built to connect the work.<br />Still room to harden it.</h2></div>
+        <div class="reflection-grid"><div><b>DELIVERY</b><p>Architecture documents identify Vercel for frontend and Railway for backend/database. This portfolio omits deployment URLs because none were confirmed for public use.</p></div><div><b>QUALITY EVIDENCE</b><p>The final Thesis set includes a test plan and unit, integration, and system test workbooks. The repository also contains backend test files and a Jest/Supertest setup; no pass-rate or coverage claim is made here.</p></div><div><b>NEXT IMPROVEMENTS</b><p>Publish approved, redacted artifacts; add traceable feature-to-test links; and document verified deployment links before using this as a public application portfolio.</p></div></div>
+      </section>
+    </main>
+
+    <footer class="site-footer"><div class="section-wrap footer-inner"><a class="brand footer-brand" href="#overview"><span class="brand-mark">C</span><span>CargoOps<span class="brand-sub">ENGINEERING CASE STUDY</span></span></a><span>Prepared from local source and final-submission documents · 2026</span><a href="#overview">Back to top ↑</a></div></footer>
+
+    <dialog class="document-dialog" id="documentDialog" aria-labelledby="dialogTitle">
+      <form method="dialog"><button class="dialog-close" aria-label="Close document details">×</button></form>
+      <div class="dialog-content" id="dialogContent"></div>
+    </dialog>
+  </body>
+</html>
